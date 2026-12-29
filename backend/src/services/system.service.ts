@@ -4,6 +4,17 @@ import { getAllQueueSnapshots } from '../queue/queues';
 import { adapterRegistry } from '../adapters/adapter.registry';
 import { env } from '../config/env';
 
+// ioredis queues commands while disconnected, so a bare ping() can hang
+// forever when Redis is down — always race it against a timeout.
+async function redisPing(timeoutMs = 3000): Promise<boolean> {
+  try {
+    return await Promise.race([
+      connection.ping().then((v) => v === 'PONG'),
+      new Promise<boolean>((resolve) => setTimeout(() => resolve(false), timeoutMs)),
+    ]);
+  } catch { return false; }
+}
+
 // Legacy single-queue snapshot for /health endpoint
 async function getLegacyQueueSnapshot() {
   try {
@@ -37,11 +48,7 @@ export const systemService = {
       dbConnected = false;
     }
 
-    try {
-      redisConnected = (await connection.ping()) === 'PONG';
-    } catch {
-      redisConnected = false;
-    }
+    redisConnected = await redisPing();
 
     const queue = redisConnected ? await getLegacyQueueSnapshot() : {
       waiting: 0, active: 0, completed: 0, failed: 0, delayed: 0, paused: 0, total: 0,
@@ -63,7 +70,7 @@ export const systemService = {
     const [queueSnapshots, dbStatus, redisStatus] = await Promise.all([
       getAllQueueSnapshots().catch(() => []),
       prisma.$queryRaw`SELECT 1`.then(() => true).catch(() => false),
-      connection.ping().then((v) => v === 'PONG').catch(() => false),
+      redisPing(),
     ]);
 
     const totalActive = queueSnapshots.reduce((s, q) => s + q.active, 0);
