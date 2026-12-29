@@ -46,8 +46,10 @@ export const env = {
   // Redis
   redisUrl: required('REDIS_URL'),
 
-  // Auth
-  jwtSecret: optional('JWT_SECRET', 'super_secret_indexflow_key_change_me_in_prod'),
+  // Auth — no fallback secret in production; a known default = forgeable tokens.
+  jwtSecret: process.env.NODE_ENV === 'production'
+    ? required('JWT_SECRET')
+    : optional('JWT_SECRET', 'dev-only-secret-not-for-production'),
 
   // Indexing
   indexingDryRun: optionalBool('INDEXING_DRY_RUN', true),

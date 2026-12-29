@@ -12,7 +12,6 @@
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:deploy": "prisma migrate deploy",
-    "seed:admin": "tsx src/seed-admin.ts",
     "start:worker": "node dist/worker.js",
     "dev:api": "tsx watch src/index.ts",
     "dev": "tsx watch src/index.ts"

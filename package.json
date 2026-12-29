@@ -3,17 +3,16 @@
   "version": "1.0.0",
   "private": true,
   "workspaces": [
-    "app",
+    "frontend",
     "backend"
   ],
   "scripts": {
-    "dev": "npm run dev --workspace app",
-    "build": "npm run build --workspace app",
-    "start": "npm run start --workspace app",
+    "dev": "npm run dev --workspace frontend",
+    "build": "npm run build --workspace frontend",
+    "start": "npm run start --workspace frontend",
     "backend:dev": "npm run dev --workspace backend",
-    "backend:start": "npm run start --workspace backend"
-  },
-  "dependencies": {
-    "next": "16.2.6"
+    "backend:start": "npm run start --workspace backend",
+    "backend:build": "npm run build --workspace backend",
+    "typecheck": "npm run typecheck --workspace backend"
   }
 }

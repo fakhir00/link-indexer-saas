@@ -5,20 +5,27 @@ services:
     plan: free
     rootDir: backend
     buildCommand: npm install --include=dev && npx prisma generate && npm run build
-    startCommand: npm start
+    # Render assigns PORT itself — do not hardcode it.
+    startCommand: npx prisma migrate deploy && npm start
     envVars:
-      - key: PORT
-        value: 4000
+      - key: NODE_ENV
+        value: production
       - key: ENABLE_INLINE_WORKER
         value: "true"
-      # These must be filled in securely in the Render Dashboard
+      - key: INDEXING_DRY_RUN
+        value: "false"
+      # Fill these in securely in the Render Dashboard
       - key: DATABASE_URL
         sync: false
       - key: REDIS_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: CORS_ORIGINS
         sync: false
       - key: INDEXNOW_KEY
         sync: false
       - key: INDEXNOW_HOST
         sync: false
-      - key: CORS_ORIGINS
-        value: "*"
+      - key: GOOGLE_SERVICE_ACCOUNT_JSON
+        sync: false

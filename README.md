@@ -2,7 +2,7 @@
 
 Closed-beta URL discovery automation SaaS with:
 
-- `app`: Next.js dashboard and landing page
+- `frontend`: Next.js dashboard and landing page
 - `backend`: Express + Prisma + BullMQ API and worker
 - Admin-provisioned users, credit allocation, campaigns, URL queues, API keys, analytics and system health
 
@@ -32,7 +32,7 @@ npm run worker
 ### 3. Frontend
 
 ```bash
-cd app
+cd frontend
 cp .env.example .env.local
 npm install
 npm run dev
@@ -50,7 +50,7 @@ cd backend
 ADMIN_EMAIL=admin@example.com ADMIN_PASSWORD='change-me-strong' npm run seed:admin
 ```
 
-Admins can create users and assign credits from `/dashboard/admin/users`.
+Auth is not implemented yet — do not expose this publicly until it is.
 
 ## Indexing Providers
 
@@ -92,7 +92,7 @@ Account, admin and settings endpoints require JWT login.
 
 ```bash
 cd backend && npm run typecheck && npm run build
-cd app && npm run lint && npm run build
+cd frontend && npm run lint && npm run build
 ```
 
 ## Production Notes
