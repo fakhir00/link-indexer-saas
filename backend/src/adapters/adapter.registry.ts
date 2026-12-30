@@ -5,6 +5,7 @@ import { GoogleAdapter } from './google.adapter';
 import { DryRunAdapter } from './dry-run.adapter';
 import { SitemapAdapter } from './sitemap.adapter';
 import { ShortenerAdapter } from './shortener.adapter';
+import { SinbyteAdapter } from './sinbyte.adapter';
 
 export class AdapterRegistry {
   private adapters: IndexingAdapter[] = [];
@@ -20,6 +21,7 @@ export class AdapterRegistry {
       new GoogleAdapter(),
       new SitemapAdapter(),
       new ShortenerAdapter(),
+      new SinbyteAdapter(),
     ];
 
     for (const adapter of builtIn) {
