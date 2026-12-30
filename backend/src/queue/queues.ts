@@ -46,7 +46,11 @@ export function getQueueForPriority(priority: number) {
 // Snapshot all queue counts
 export async function getAllQueueSnapshots() {
   const queues = [criticalQueue, highQueue, mediumQueue, lowQueue, retryQueue, dlqQueue, validationQueue];
-  const results = await Promise.all(
+  // BullMQ count calls queue up while Redis is disconnected and can hang
+  // forever — cap the whole snapshot so /system always answers.
+  const withTimeout = <T,>(p: Promise<T>, fallback: T, ms = 3000): Promise<T> =>
+    Promise.race([p.catch(() => fallback), new Promise<T>((r) => setTimeout(() => r(fallback), ms))]);
+  const results = await withTimeout(Promise.all(
     queues.map(async (q) => {
       try {
         const [waiting, active, failed, delayed, completed] = await Promise.all([
@@ -61,7 +65,7 @@ export async function getAllQueueSnapshots() {
         return { name: q.name, waiting: 0, active: 0, failed: 0, delayed: 0, completed: 0, total: 0 };
       }
     }),
-  );
+  ), queues.map((q) => ({ name: q.name, waiting: 0, active: 0, failed: 0, delayed: 0, completed: 0, total: 0 })));
   return results;
 }
 
